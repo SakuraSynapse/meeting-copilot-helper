@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meeting Copilot Helper</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #5f6b7a;
+      --line: #d9dee7;
+      --accent: #0f766e;
+      --accent-2: #2563eb;
+      --danger: #b42318;
+      --soft: #eaf6f4;
+      --shadow: 0 14px 35px rgba(23, 32, 42, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      padding: 18px 22px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.95fr) minmax(360px, 1.05fr);
+      gap: 18px;
+      padding: 18px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .content {
+      padding: 14px 16px 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px 11px;
+      font: inherit;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    textarea {
+      min-height: 260px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    button, a.button {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 9px 12px;
+      font: inherit;
+      font-weight: 700;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 39px;
+    }
+
+    button.secondary, a.button.secondary {
+      background: #ffffff;
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    button.blue {
+      background: var(--accent-2);
+    }
+
+    button.danger {
+      background: #ffffff;
+      border-color: #f0b6ad;
+      color: var(--danger);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .status {
+      min-height: 22px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .counter {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .prompt-box {
+      min-height: 320px;
+      background: #fbfcfd;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 13px;
+    }
+
+    .right-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .report {
+      padding: 22px;
+      min-height: 360px;
+      line-height: 1.55;
+      background: #ffffff;
+    }
+
+    .report h1 {
+      font-size: 25px;
+      margin: 0 0 8px;
+      letter-spacing: 0;
+    }
+
+    .report h2 {
+      font-size: 18px;
+      margin: 24px 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .report h3 {
+      font-size: 15px;
+      margin: 18px 0 8px;
+    }
+
+    .report p {
+      margin: 8px 0;
+    }
+
+    .report ul, .report ol {
+      padding-left: 24px;
+      margin: 8px 0;
+    }
+
+    .report li {
+      margin: 4px 0;
+    }
+
+    .report code {
+      background: #eef2f6;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .slider-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .slider-line input {
+      width: 120px;
+    }
+
+    .notice {
+      border-left: 4px solid var(--accent);
+      background: var(--soft);
+      padding: 10px 12px;
+      color: #164e46;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      header, main > section:first-child, #responsePanel .section-head, #responseInputWrap, #printHide {
+        display: none !important;
+      }
+
+      main {
+        display: block;
+        padding: 0;
+        max-width: none;
+      }
+
+      section {
+        border: 0;
+        box-shadow: none;
+      }
+
+      .right-stack {
+        display: block;
+      }
+
+      #reportPanel {
+        display: block;
+      }
+
+      .report {
+        padding: 0;
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Meeting Copilot Helper</h1>
+    <p>Local helper for turning rough meeting transcripts into a Copilot prompt, readable report, audio playback, and PDF output.</p>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-head">
+        <h2>1. Transcript to Copilot Prompt</h2>
+        <span class="counter" id="transcriptCounter">0 words</span>
+      </div>
+      <div class="content">
+        <div class="notice">
+          This page works locally in your browser. It does not send text anywhere by itself. For customer or internal work content, use your approved Microsoft 365 Copilot page for the analysis step.
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="meetingTitle">Meeting title</label>
+            <input id="meetingTitle" type="text" placeholder="Example: FY27 Partner Process Update">
+          </div>
+          <div>
+            <label for="audience">Output style</label>
+            <select id="audience">
+              <option value="work">Practical work notes</option>
+              <option value="manager">Manager-ready brief</option>
+              <option value="training">Step-by-step training guide</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="transcript">Paste meeting transcript</label>
+        <textarea id="transcript" placeholder="Paste the Teams/Copilot transcript here..."></textarea>
+
+        <div class="actions">
+          <button id="makePrompt">Generate Prompt</button>
+          <button class="secondary" id="clearTranscript">Clear</button>
+        </div>
+
+        <label for="prompt" style="margin-top: 14px;">Prompt to paste into Copilot</label>
+        <textarea id="prompt" class="prompt-box" readonly></textarea>
+
+        <div class="actions">
+          <button id="copyPrompt" disabled>Copy Prompt</button>
+          <a class="button secondary" href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener">Open M365 Copilot</a>
+          <a class="button secondary" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">Backup Copilot</a>
+          <button class="secondary" id="selectPrompt" disabled>Select Prompt</button>
+        </div>
+        <div class="status" id="promptStatus"></div>
+      </div>
+    </section>
+
+    <div class="right-stack">
+      <section id="responsePanel">
+        <div class="section-head">
+          <h2>2. Copilot Response to Report</h2>
+          <span class="counter" id="responseCounter">0 words</span>
+        </div>
+        <div class="content" id="responseInputWrap">
+          <label for="response">Paste Copilot response</label>
+          <textarea id="response" placeholder="Paste Copilot's answer here after it finishes..."></textarea>
+          <div class="actions">
+            <button class="blue" id="buildReport">Build Report</button>
+            <button class="secondary" id="copyReport" disabled>Copy Report Text</button>
+            <button class="secondary" id="clearResponse">Clear</button>
+          </div>
+          <div class="status" id="reportStatus"></div>
+        </div>
+      </section>
+
+      <section id="reportPanel">
+        <div class="section-head">
+          <h2>3. Read Aloud and PDF</h2>
+          <div class="toolbar" id="printHide">
+            <button id="readReport" disabled>Read</button>
+            <button class="secondary" id="pauseRead" disabled>Pause</button>
+            <button class="secondary" id="stopRead" disabled>Stop</button>
+            <button class="secondary" id="printReport" disabled>Save PDF</button>
+          </div>
+        </div>
+        <div class="content">
+          <div class="row" id="speechControls">
+            <div>
+              <label for="voiceSelect">Voice</label>
+              <select id="voiceSelect"></select>
+            </div>
+            <div class="slider-line" style="align-self: end;">
+              <span>Speed</span>
+              <input id="rate" type="range" min="0.7" max="1.35" step="0.05" value="1">
+              <strong id="rateValue">1.00x</strong>
+            </div>
+          </div>
+          <article id="report" class="report">
+            <h1>Meeting Report</h1>
+            <p>Paste a transcript, generate a prompt for Copilot, then paste Copilot's response here to build a clean report.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const transcript = $("transcript");
+    const response = $("response");
+    const promptBox = $("prompt");
+    const report = $("report");
+    const titleInput = $("meetingTitle");
+    const audience = $("audience");
+    const transcriptCounter = $("transcriptCounter");
+    const responseCounter = $("responseCounter");
+    const promptStatus = $("promptStatus");
+    const reportStatus = $("reportStatus");
+    const copyPrompt = $("copyPrompt");
+    const selectPrompt = $("selectPrompt");
+    const copyReport = $("copyReport");
+    const readReport = $("readReport");
+    const pauseRead = $("pauseRead");
+    const stopRead = $("stopRead");
+    const printReport = $("printReport");
+    const voiceSelect = $("voiceSelect");
+    const rate = $("rate");
+    const rateValue = $("rateValue");
+
+    let lastReportText = "";
+    let voices = [];
+    let currentUtterance = null;
+
+    function wordCount(text) {
+      const words = text.trim().match(/\S+/g);
+      return words ? words.length : 0;
+    }
+
+    function updateCounters() {
+      transcriptCounter.textContent = `${wordCount(transcript.value).toLocaleString()} words`;
+      responseCounter.textContent = `${wordCount(response.value).toLocaleString()} words`;
+    }
+
+    function copyText(text, statusEl, successText) {
+      navigator.clipboard.writeText(text).then(() => {
+        statusEl.textContent = successText;
+      }).catch(() => {
+        statusEl.textContent = "Clipboard permission was blocked. Select the text and copy it manually.";
+      });
+    }
+
+    function audienceInstruction() {
+      const selected = audience.value;
+      if (selected === "manager") {
+        return "Write this as a manager-ready brief with crisp sections, clear decisions, operational risks, dependencies, and action items.";
+      }
+      if (selected === "training") {
+        return "Write this as a practical training guide with step-by-step processes, navigation paths, examples, prerequisites, and common mistakes.";
+      }
+      return "Write this as practical work notes for someone who needs to understand and execute the work after a messy meeting.";
+    }
+
+    function buildPrompt() {
+      const raw = transcript.value.trim();
+      if (!raw) {
+        promptStatus.textContent = "Paste a transcript first.";
+        transcript.focus();
+        return;
+      }
+
+      const title = titleInput.value.trim() || "Untitled meeting";
+      const generated = `You are analyzing a messy Microsoft business meeting transcript for a worker who needs to understand the practical meaning and next steps.
+
+Meeting title: ${title}
+
+Goal:
+${audienceInstruction()}
+
+Important instructions:
+- Extract the real meaning, not just a short summary.
+- Keep all useful details, especially process details, tool names, locations, links, access paths, ownership, deadlines, exceptions, and dependencies.
+- Infer likely unstated context only when the transcript strongly supports it. Label those parts as "Likely implied" instead of treating them as confirmed facts.
+- If the speaker is unclear, say "speaker unclear" and preserve the substance.
+- Clean up long-winded, jumbled, or poorly pronounced sections into plain English.
+- Highlight anything that sounds ambiguous, contradictory, risky, or worth verifying.
+- Do not invent Microsoft policy, customer facts, links, or commitments. If something is missing, list it under "Questions to verify."
+
+Return the answer with these sections:
+1. Executive summary
+2. Key ideas and decisions
+3. Detailed process / how-to steps
+4. Systems, portals, documents, links, or places to access things
+5. Roles, owners, and responsibilities
+6. Action items with owner, due date, and dependency if known
+7. Risks, blockers, exceptions, and gotchas
+8. Likely implied information
+9. Terms, acronyms, and unclear references
+10. Questions to verify
+11. Short version I can listen to while working
+
+Transcript:
+"""
+${raw}
+"""`;
+
+      promptBox.value = generated;
+      copyPrompt.disabled = false;
+      selectPrompt.disabled = false;
+      promptStatus.textContent = "Prompt ready. Copy it, open Copilot, and paste it there.";
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function inlineFormat(text) {
+      return escapeHtml(text)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    }
+
+    function markdownishToHtml(text) {
+      const lines = text.replace(/\r\n/g, "\n").split("\n");
+      const out = [];
+      let listType = null;
+
+      function closeList() {
+        if (listType) {
+          out.push(`</${listType}>`);
+          listType = null;
+        }
+      }
+
+      for (const originalLine of lines) {
+        const line = originalLine.trim();
+        if (!line) {
+          closeList();
+          continue;
+        }
+
+        const heading = line.match(/^(#{1,3})\s+(.+)$/);
+        if (heading) {
+          closeList();
+          const level = Math.min(heading[1].length + 1, 3);
+          out.push(`<h${level}>${inlineFormat(heading[2])}</h${level}>`);
+          continue;
+        }
+
+        const numberedHeading = line.match(/^(\d{1,2})\.\s+([A-Z][^:]{2,80})$/);
+        if (numberedHeading) {
+          closeList();
+          out.push(`<h2>${inlineFormat(numberedHeading[2])}</h2>`);
+          continue;
+        }
+
+        const bullet = line.match(/^[-*]\s+(.+)$/);
+        if (bullet) {
+          if (listType !== "ul") {
+            closeList();
+            listType = "ul";
+            out.push("<ul>");
+          }
+          out.push(`<li>${inlineFormat(bullet[1])}</li>`);
+          continue;
+        }
+
+        const numbered = line.match(/^\d+\.\s+(.+)$/);
+        if (numbered) {
+          if (listType !== "ol") {
+            closeList();
+            listType = "ol";
+            out.push("<ol>");
+          }
+          out.push(`<li>${inlineFormat(numbered[1])}</li>`);
+          continue;
+        }
+
+        closeList();
+        out.push(`<p>${inlineFormat(line)}</p>`);
+      }
+
+      closeList();
+      return out.join("\n");
+    }
+
+    function buildReport() {
+      const text = response.value.trim();
+      if (!text) {
+        reportStatus.textContent = "Paste Copilot's response first.";
+        response.focus();
+        return;
+      }
+
+      const title = titleInput.value.trim() || "Meeting Report";
+      lastReportText = `${title}\n\n${text}`;
+      report.innerHTML = `<h1>${escapeHtml(title)}</h1>\n${markdownishToHtml(text)}`;
+      copyReport.disabled = false;
+      readReport.disabled = false;
+      printReport.disabled = false;
+      stopRead.disabled = false;
+      reportStatus.textContent = "Report ready. You can read it aloud or save it as PDF.";
+    }
+
+    function populateVoices() {
+      voices = speechSynthesis.getVoices();
+      voiceSelect.innerHTML = "";
+      const preferred = voices
+        .map((voice, index) => ({ voice, index }))
+        .sort((a, b) => {
+          const aScore = /english|en-/i.test(`${a.voice.lang} ${a.voice.name}`) ? 0 : 1;
+          const bScore = /english|en-/i.test(`${b.voice.lang} ${b.voice.name}`) ? 0 : 1;
+          return aScore - bScore || a.voice.name.localeCompare(b.voice.name);
+        });
+
+      preferred.forEach(({ voice, index }) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent = `${voice.name} (${voice.lang})`;
+        voiceSelect.appendChild(option);
+      });
+    }
+
+    function readAloud() {
+      if (!lastReportText.trim()) return;
+      speechSynthesis.cancel();
+      currentUtterance = new SpeechSynthesisUtterance(lastReportText);
+      currentUtterance.rate = Number(rate.value);
+      const selectedVoice = voices[Number(voiceSelect.value)];
+      if (selectedVoice) currentUtterance.voice = selectedVoice;
+      currentUtterance.onstart = () => {
+        pauseRead.disabled = false;
+        pauseRead.textContent = "Pause";
+      };
+      currentUtterance.onend = () => {
+        pauseRead.disabled = true;
+        pauseRead.textContent = "Pause";
+      };
+      speechSynthesis.speak(currentUtterance);
+    }
+
+    $("makePrompt").addEventListener("click", buildPrompt);
+    copyPrompt.addEventListener("click", () => copyText(promptBox.value, promptStatus, "Prompt copied."));
+    selectPrompt.addEventListener("click", () => {
+      promptBox.focus();
+      promptBox.select();
+      promptStatus.textContent = "Prompt selected.";
+    });
+    $("clearTranscript").addEventListener("click", () => {
+      transcript.value = "";
+      promptBox.value = "";
+      copyPrompt.disabled = true;
+      selectPrompt.disabled = true;
+      promptStatus.textContent = "";
+      updateCounters();
+    });
+
+    $("buildReport").addEventListener("click", buildReport);
+    copyReport.addEventListener("click", () => copyText(lastReportText, reportStatus, "Report text copied."));
+    $("clearResponse").addEventListener("click", () => {
+      response.value = "";
+      lastReportText = "";
+      report.innerHTML = "<h1>Meeting Report</h1><p>Paste a transcript, generate a prompt for Copilot, then paste Copilot's response here to build a clean report.</p>";
+      copyReport.disabled = true;
+      readReport.disabled = true;
+      pauseRead.disabled = true;
+      printReport.disabled = true;
+      reportStatus.textContent = "";
+      updateCounters();
+      speechSynthesis.cancel();
+    });
+
+    readReport.addEventListener("click", readAloud);
+    pauseRead.addEventListener("click", () => {
+      if (speechSynthesis.paused) {
+        speechSynthesis.resume();
+        pauseRead.textContent = "Pause";
+      } else {
+        speechSynthesis.pause();
+        pauseRead.textContent = "Resume";
+      }
+    });
+    stopRead.addEventListener("click", () => {
+      speechSynthesis.cancel();
+      pauseRead.disabled = true;
+      pauseRead.textContent = "Pause";
+    });
+    printReport.addEventListener("click", () => window.print());
+
+    rate.addEventListener("input", () => {
+      rateValue.textContent = `${Number(rate.value).toFixed(2)}x`;
+    });
+    transcript.addEventListener("input", updateCounters);
+    response.addEventListener("input", updateCounters);
+    speechSynthesis.addEventListener("voiceschanged", populateVoices);
+
+    populateVoices();
+    updateCounters();
+  </script>
+</body>
+</html>
